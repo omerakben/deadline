@@ -10,7 +10,7 @@ on:
       - main
 
 env:
-  NODE_VERSION: "18"
+  NODE_VERSION: "20"
   PYTHON_VERSION: "3.12"
 
 jobs:
@@ -41,24 +41,28 @@ jobs:
 
       - name: Check Django configuration
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY || 'ci-test-secret-key-not-for-production-use-only' }}
           DEBUG: "True"
-          ALLOWED_HOSTS: "localhost,127.0.0.1"
+          ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
           DEMO_MODE: "True"
         run: |
           python manage.py check
 
-      - name: Run migrations (dry run)
+      - name: Check for missing migrations
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY || 'ci-test-secret-key-not-for-production-use-only' }}
           DEBUG: "True"
+          ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+          DEMO_MODE: "True"
         run: |
-          python manage.py migrate --check
+          python manage.py makemigrations --check --dry-run
 
       - name: Run tests
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY || 'ci-test-secret-key-not-for-production-use-only' }}
           DEBUG: "True"
+          ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+          DEMO_MODE: "True"
         run: |
           python manage.py test
 
